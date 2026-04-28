@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CTO Review Dashboard — RB & ID</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f7f3f3;
+    --surface: #ffffff;
+    --surface2: #f2eded;
+    --text-primary: #1a1918;
+    --text-secondary: #6b6860;
+    --text-muted: #9e9c97;
+    --border: rgba(0,0,0,0.1);
+    --border-strong: rgba(0,0,0,0.18);
+    --brand:  #8b1a1a;
+    --brand2: #6b1212;
+    --brand3: #4a0c0c;
+    --brand-light: #fde8e8;
+    --blue: #1a5fb4;
+    --blue-light: #dce8f7;
+    --teal: #0d7c5f;
+    --teal-light: #d6f0e8;
+    --amber: #b5620a;
+    --amber-light: #fdecd4;
+    --red: #b92c2c;
+    --red-light: #fde8e8;
+    --green: #2d7a3a;
+    --green-light: #dff0e3;
+    --gray-light: #ebebeb;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ── Header ── */
+  .page-header {
+    background: linear-gradient(135deg, var(--brand3) 0%, var(--brand) 60%, #a52020 100%);
+    color: #fff;
+    padding: 0 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 3px solid rgba(255,255,255,0.15);
+    min-height: 90px;
+  }
+  .header-left { display: flex; align-items: center; gap: 24px; }
+  .header-logo-wrap {
+    background: #fff;
+    border-radius: 10px;
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    height: 60px;
+    flex-shrink: 0;
+  }
+  .header-logo-wrap svg { height: 32px; width: auto; display: block; }
+  .header-divider { width: 1px; height: 40px; background: rgba(255,255,255,0.25); }
+  .header-text h1 { font-size: 21px; font-weight: 700; letter-spacing: -0.3px; color: #fff; }
+  .header-text p  { font-size: 12.5px; color: rgba(255,255,255,0.6); margin-top: 3px; }
+  .header-meta { text-align: right; }
+  .header-meta .badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.35);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 14px;
+    border-radius: 20px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+  .header-meta .date { font-size: 12px; color: rgba(255,255,255,0.45); margin-top: 7px; }
+
+  /* ── Layout ── */
+  .content { padding: 28px 40px 60px; max-width: 1400px; margin: 0 auto; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--brand);
+    margin: 28px 0 12px;
+    border-left: 3px solid var(--brand);
+    padding-left: 10px;
+  }
+
+  /* ── KPI Grid ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+  }
+  .kpi-card.accent-blue  { border-top: 3px solid var(--brand); }
+  .kpi-card.accent-teal  { border-top: 3px solid var(--brand2); }
+  .kpi-card.accent-amber { border-top: 3px solid #c0392b; }
+  .kpi-card.accent-gray  { border-top: 3px solid #888; }
+  .kpi-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .kpi-val { font-size: 26px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.5px; }
+  .kpi-sub { font-size: 12px; color: var(--text-secondary); margin-top: 5px; }
+
+  /* ── Two/Three Col ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .col-6040 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; }
+
+  /* ── Card ── */
+  .card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+  }
+  .card-title {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+
+  /* ── Bar rows ── */
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 12.5px; }
+  .bar-label { width: 150px; flex-shrink: 0; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-track { flex: 1; background: var(--surface2); border-radius: 4px; height: 18px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; transition: width 0.6s ease; }
+  .bar-amt { width: 72px; text-align: right; font-weight: 600; color: var(--text-primary); flex-shrink: 0; font-size: 12px; }
+
+  .bar-row-sm { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; font-size: 12px; }
+  .bar-label-sm { width: 80px; flex-shrink: 0; color: var(--text-secondary); }
+  .bar-track-sm { flex: 1; background: var(--surface2); border-radius: 3px; height: 12px; overflow: hidden; }
+  .bar-fill-sm { height: 100%; border-radius: 3px; }
+  .bar-amt-sm { width: 40px; text-align: right; font-weight: 600; font-size: 12px; color: var(--text-primary); }
+
+  /* ── Table ── */
+  table.dt { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.dt thead th {
+    font-size: 11px; font-weight: 600; color: var(--text-muted); padding: 6px 10px;
+    text-align: left; border-bottom: 1px solid var(--border); text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  table.dt tbody td { padding: 7px 10px; border-bottom: 0.5px solid var(--border); color: var(--text-primary); }
+  table.dt tbody tr:last-child td { border-bottom: none; }
+  table.dt tbody tr:hover { background: var(--surface2); }
+
+  /* ── Status pills ── */
+  .pill { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 20px; }
+  .pill-done     { background: var(--green-light); color: var(--green); }
+  .pill-progress { background: var(--amber-light); color: var(--amber); }
+  .pill-pending  { background: var(--gray-light);  color: #555; }
+  .pill-due      { background: var(--red-light);   color: var(--red); }
+
+  /* ── Mini stat in cards ── */
+  .mini-stat { display: flex; flex-direction: column; }
+  .mini-val { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; color: var(--text-primary); }
+  .mini-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; }
+
+  /* ── AI spotlight row ── */
+  .ai-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .ai-card {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+  }
+  .ai-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+  .ai-val { font-size: 20px; font-weight: 700; color: var(--text-primary); }
+  .ai-sub { font-size: 11px; color: var(--text-secondary); margin-top: 3px; }
+
+  /* ── Legend ── */
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); margin-top: 10px; justify-content: center; }
+  .leg-sq { width: 10px; height: 10px; border-radius: 2px; display: inline-block; margin-right: 4px; vertical-align: middle; }
+
+  /* ── Footer ── */
+  .footer {
+    background: var(--text-primary);
+    color: rgba(255,255,255,0.35);
+    text-align: center;
+    font-size: 11px;
+    padding: 18px;
+    letter-spacing: 0.04em;
+  }
+
+  /* ── Divider ── */
+  .divider { height: 1px; background: var(--border); margin: 14px 0; }
+
+  @media (max-width: 900px) {
+    .kpi-grid, .two-col, .three-col, .col-6040, .ai-grid { grid-template-columns: 1fr 1fr; }
+    .content { padding: 20px; }
+    .page-header { padding: 20px; flex-direction: column; gap: 12px; align-items: flex-start; }
+  }
+  @media (max-width: 560px) {
+    .kpi-grid, .two-col, .three-col, .col-6040, .ai-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="page-header">
+  <div class="header-left">
+    <div class="header-logo-wrap">
+      <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 1538.9 246.5" xml:space="preserve"><style>.st0{fill:#ff2d3c}.st1{fill:#13122b}</style><g id="Layer_1-2"><path class="st0" d="M0 0h32.2v32.3H0zM193.6 0H64.5v32.2h96.8v25.1L121 80.6c-25 14.4-40.3 41-40.3 69.9V179l-21.6-12.5c-16.6-9.6-26.9-27.3-26.9-46.5V64.6H0V123c0 28.8 15.4 55.5 40.3 69.9l40.4 23.3 16.8 9.7L113 217l40.3-23.3c25-14.4 40.3-41 40.3-69.9V0zm-32.2 120.8c0 19.2-10.3 37-26.9 46.6L113 179.8v-26.2c0-19.2 10.2-37 26.9-46.6l21.5-12.4v26.2z"/><path class="st1" d="M712.7 32.4V129h-27.4v-11.3c-6 6.9-15 11.1-27.2 11.1-23.9 0-43.7-21-43.7-48.2s19.8-48.2 43.7-48.2c12.2 0 21.2 4.2 27.2 11.1V32.4h27.4zm-27.4 48.3c0-13.7-9.1-22.3-21.8-22.3s-21.7 8.6-21.7 22.3 9.1 22.3 21.7 22.3 21.8-8.6 21.8-22.3zM606.3 32.4v31.3c-11.4-1.8-27.6 2.8-27.6 21V129H551V32.4h27.7v18.2c3.6-12.3 16-18.2 27.6-18.2zM1305.7 129.1L1277.4 90v39.1h-26.5V.2h26.5v70.9l26.5-38.7h30.9l-32.2 46.8 33 49.8h-29.9zM1431.3 69v60.1h-26.5V72.9c0-11-6.9-16.1-15.4-16.1-9.7 0-16.4 5.7-16.4 18.2v54.1h-26.5V.2h26.6v43c4.8-6.5 13.6-10.8 25.3-10.8 17.7 0 32.9 12.8 32.9 36.6zM1442 80.7c0-27.2 21.6-48.2 48.4-48.2s48.4 21 48.4 48.2-21.6 48.2-48.4 48.2-48.4-21-48.4-48.2zm69.4 0c0-13-9.1-21.6-21-21.6s-21 8.6-21 21.6 9.1 21.6 21 21.6 21.1-8.6 21-21.6z"/><path id="Shape" class="st1" d="M1136.9 64.4c0 36.5-27.1 64.4-62.6 64.4h-48.6V0h48.6c35.5 0 62.6 28 62.6 64.4zm-27.5 0c0-22.1-14-36.6-34.3-36.6H1053v73.3h22.1c20.3 0 34.3-14.6 34.3-36.7z"/><path id="Shape-2" class="st1" d="M1195.9 104.4c4.9.1 9.7-1.3 13.9-3.8l25.7 9.5c-8.9 12.5-22.5 18.9-39.9 18.9-31.2 0-50.7-21-50.7-48.3s19.8-48.3 48.7-48.3c26.7 0 46.5 20.7 46.5 48.3 0 3.7-.3 7.4-1.1 11h-65c3.4 9.5 11.8 12.7 21.9 12.7zm16.8-33.3c-2.9-10.6-11.2-14.5-19.4-14.5-10.4 0-17.4 5.2-20 14.5h39.4z"/><path id="Shape-3" class="st1" d="M970.7 104.5c4.9.1 9.7-1.3 13.9-3.8l25.7 9.5c-8.9 12.5-22.5 18.9-39.9 18.9-31.3 0-50.7-21-50.7-48.3s19.8-48.3 48.7-48.3c26.7 0 46.5 20.7 46.5 48.3 0 3.7-.4 7.4-1.1 11h-64.9c3.3 9.5 11.7 12.7 21.8 12.7zm16.8-33.3c-2.9-10.6-11.2-14.5-19.4-14.5-10.4 0-17.4 5.2-20 14.5h39.4z"/><path class="st1" d="M255.3.2v128.9h-29.4V.2h29.4zM356.5 71.4v57.7h-28.2V75.5c0-11.7-7.3-17.1-16.4-17.1-10.3 0-17.5 6-17.5 19.4v51.3h-28.2V32.4h28.2v11.5c5.1-7 14.5-11.5 26.9-11.5 19 0 35.2 13.6 35.2 39zM813.7 71.4v57.7h-28.2V75.5c0-11.7-7.3-17.1-16.4-17.1-10.3 0-17.5 6-17.5 19.4v51.3h-28.2V32.4h28.2v11.5c5.1-7 14.5-11.5 26.9-11.5 19 0 35.2 13.6 35.2 39zM442 99.1c0 21-18.3 30-38.1 30-18.3 0-32.2-7-39.4-21.8l23.8-13.6c2.4 7 7.5 10.8 15.6 10.8 6.6 0 9.9-2 9.9-5.7 0-10.1-45-4.8-45-36.4 0-20 16.8-30 35.9-30 14.8 0 28 6.6 35.7 19.6l-23.5 12.6c-2.6-4.8-6.2-8.1-12.3-8.1-4.8 0-7.7 1.8-7.7 5.1 0 10.6 45.1 3.6 45.1 37.5zM540.3 32.4V129h-28.2v-11.5c-5.1 7-14.5 11.5-26.9 11.5-19 0-35.2-13.5-35.2-38.9V32.4h28.2V86c0 11.7 7.3 17.1 16.4 17.1 10.4 0 17.5-6 17.5-19.4V32.4h28.2zM821.7 80.8c0-27.3 20.7-48.3 48.5-48.3 17.8 0 33.5 9.3 41.4 23.4l-24 13.9c-3.1-6.4-9.7-10.2-17.8-10.2-11.9 0-20.7 8.6-20.7 21.2S858 102 869.9 102c8 0 14.8-3.8 17.8-10.2l24 13.7c-7.9 14.3-23.4 23.6-41.4 23.6-27.9 0-48.6-21.1-48.6-48.3z"/></g></svg>
+    </div>
+    <div class="header-divider"></div>
+    <div class="header-text">
+      <h1>IT Infrastructure &amp; License Dashboard</h1>
+      <p>RenewBuy (RB) &amp; InsuranceDekho (ID) — Consolidated View</p>
+    </div>
+  </div>
+  <div class="header-meta">
+    <span class="badge">CTO Review</span>
+    <p class="date">April 2026</p>
+  </div>
+</header>
+
+<div class="content">
+
+  <!-- ── KPIs ── -->
+  <p class="section-label">Key Metrics</p>
+  <div class="kpi-grid">
+    <div class="kpi-card accent-blue">
+      <p class="kpi-label">Total Annual Spend</p>
+      <p class="kpi-val">₹16.7 Cr</p>
+      <p class="kpi-sub">Both entities combined</p>
+    </div>
+    <div class="kpi-card accent-teal">
+      <p class="kpi-label">RB Annual Spend</p>
+      <p class="kpi-val">₹8.65 Cr</p>
+      <p class="kpi-sub">52% of total · 39 services</p>
+    </div>
+    <div class="kpi-card accent-amber">
+      <p class="kpi-label">ID Annual Spend</p>
+      <p class="kpi-val">₹8.05 Cr</p>
+      <p class="kpi-sub">48% of total · 38 services</p>
+    </div>
+    <div class="kpi-card accent-gray">
+      <p class="kpi-label">Total Active Licenses</p>
+      <p class="kpi-val">77</p>
+      <p class="kpi-sub">Across 20 categories</p>
+    </div>
+  </div>
+
+  <!-- ── Spend Analysis ── -->
+  <p class="section-label">Annual Spend Analysis</p>
+  <div class="col-6040">
+    <div class="card">
+      <p class="card-title">Spend by category — RB vs ID (annual ₹)</p>
+      <div id="cat-bars"></div>
+      <div class="divider"></div>
+      <div style="display:flex;gap:16px;font-size:11.5px;color:var(--text-secondary);">
+        <span><span class="leg-sq" style="background:#1a5fb4;"></span>RB</span>
+        <span><span class="leg-sq" style="background:#0d7c5f;"></span>ID</span>
+      </div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:16px;">
+      <div>
+        <p class="card-title">Entity split</p>
+        <div style="position:relative;height:180px;">
+          <canvas id="entityPie" role="img" aria-label="Doughnut chart: RB 52% (₹8.65 Cr) and ID 48% (₹8.05 Cr) of total annual software spend.">RB: ₹8.65 Cr (52%), ID: ₹8.05 Cr (48%)</canvas>
+        </div>
+        <div class="legend">
+          <span><span class="leg-sq" style="background:#1a5fb4;"></span>RB — ₹8.65 Cr (52%)</span>
+          <span><span class="leg-sq" style="background:#0d7c5f;"></span>ID — ₹8.05 Cr (48%)</span>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div>
+        <p class="card-title">Top 3 cost drivers</p>
+        <div class="bar-row">
+          <span class="bar-label">Cloud Services</span>
+          <div class="bar-track"><div class="bar-fill" style="width:100%;background:#1a5fb4;"></div></div>
+          <span class="bar-amt">₹8.20 Cr</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">API Services</span>
+          <div class="bar-track"><div class="bar-fill" style="width:24.9%;background:#0d7c5f;"></div></div>
+          <span class="bar-amt">₹2.04 Cr</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">Email Services</span>
+          <div class="bar-track"><div class="bar-fill" style="width:17.7%;background:#b5620a;"></div></div>
+          <span class="bar-amt">₹1.45 Cr</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Asset Summary ── -->
+  <p class="section-label">Hardware Asset Summary</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+
+    <div class="card">
+      <p class="card-title">RB Laptops</p>
+      <div class="mini-stat">
+        <span class="mini-val">1,408</span>
+        <span class="mini-sub">Total units</span>
+      </div>
+      <div class="bar-row-sm"><span class="bar-label-sm">In use</span><div class="bar-track-sm"><div class="bar-fill-sm" style="width:54.7%;background:#1a5fb4;"></div></div><span class="bar-amt-sm">770</span></div>
+      <div class="bar-row-sm"><span class="bar-label-sm">In stock</span><div class="bar-track-sm"><div class="bar-fill-sm" style="width:39.6%;background:#0d7c5f;"></div></div><span class="bar-amt-sm">557</span></div>
+      <div class="bar-row-sm"><span class="bar-label-sm">Others</span><div class="bar-track-sm"><div class="bar-fill-sm" style="width:5.7%;background:#b5620a;"></div></div><span class="bar-amt-sm">81</span></div>
+      <div class="divider"></div>
+      <div style="position:relative;height:140px;margin-top:4px;">
+        <canvas id="rbLapChart" role="img" aria-label="Bar chart of RB laptop age distribution by year.">RB laptops by age: 2yr 774, 3yr 177, 4yr 151, 5yr 113, 6yr 109, 7yr 14, 8yr 46, 9yr 13, 10yr 11.</canvas>
+      </div>
+      <p style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:4px;">Age distribution (years)</p>
+    </div>
+
+    <div class="card">
+      <p class="card-title">RB Desktops</p>
+      <div class="mini-stat">
+        <span class="mini-val">617</span>
+        <span class="mini-sub">Total units</span>
+      </div>
+      <div class="bar-row-sm"><span class="bar-label-sm">In use</span><div class="bar-track-sm"><div class="bar-fill-sm" style="width:71.3%;background:#1a5fb4;"></div></div><span class="bar-amt-sm">440</span></div>
+      <div class="bar-row-sm"><span class="bar-label-sm">In stock</span><div class="bar-track-sm"><div class="bar-fill-sm" style="width:26.9%;background:#0d7c5f;"></div></div><span class="bar-amt-sm">166</span></div>
+      <div class="bar-row-sm"><span class="bar-label-sm">Others</span><div class="bar-track-sm"><div class="bar-fill-sm" style="width:1.8%;background:#b5620a;"></div></div><span class="bar-amt-sm">11</span></div>
+      <div class="divider"></div>
+      <div style="position:relative;height:140px;margin-top:4px;">
+        <canvas id="rbDeskChart" role="img" aria-label="Bar chart of RB desktop age distribution by year.">RB desktops by age: 4yr 69, 5yr 154, 6yr 54, 7yr 90, 8yr 170, 9yr 60, 10yr 20.</canvas>
+      </div>
+      <p style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:4px;">Age distribution (years)</p>
+    </div>
+
+    <div class="card">
+      <p class="card-title">ID Laptops</p>
+      <div class="mini-stat">
+        <span class="mini-val">940</span>
+        <span class="mini-sub">Total units</span>
+      </div>
+      <div class="bar-row-sm"><span class="bar-label-sm">In use</span><div class="bar-track-sm"><div class="bar-fill-sm" style="width:93.5%;background:#1a5fb4;"></div></div><span class="bar-amt-sm">879</span></div>
+      <div class="bar-row-sm"><span class="bar-label-sm">In stock</span><div class="bar-track-sm"><div class="bar-fill-sm" style="width:0.5%;background:#0d7c5f;"></div></div><span class="bar-amt-sm">5</span></div>
+      <div class="bar-row-sm"><span class="bar-label-sm" style="color:#b92c2c;">Repairable</span><div class="bar-track-sm"><div class="bar-fill-sm" style="width:5.9%;background:#b92c2c;"></div></div><span class="bar-amt-sm" style="color:#b92c2c;">56</span></div>
+      <div class="divider"></div>
+      <div style="position:relative;height:140px;margin-top:4px;">
+        <canvas id="idLapChart" role="img" aria-label="Bar chart of ID laptop age distribution by year.">ID laptops by age: 1yr 4, 2yr 34, 0yr 97, 4yr 78, 5yr 693, 6yr 23, 7yr 5, 8yr 3, 10yr 3.</canvas>
+      </div>
+      <p style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:4px;">Age distribution (years)</p>
+    </div>
+
+    <div class="card">
+      <p class="card-title">ID Desktops</p>
+      <div class="mini-stat">
+        <span class="mini-val">444</span>
+        <span class="mini-sub">Total units</span>
+      </div>
+      <div class="bar-row-sm"><span class="bar-label-sm">Dept Assigned</span><div class="bar-track-sm"><div class="bar-fill-sm" style="width:97.1%;background:#1a5fb4;"></div></div><span class="bar-amt-sm">431</span></div>
+      <div class="bar-row-sm"><span class="bar-label-sm">IT Stock</span><div class="bar-track-sm"><div class="bar-fill-sm" style="width:0.7%;background:#0d7c5f;"></div></div><span class="bar-amt-sm">3</span></div>
+      <div class="bar-row-sm"><span class="bar-label-sm" style="color:#b92c2c;">IT Repairable</span><div class="bar-track-sm"><div class="bar-fill-sm" style="width:2.3%;background:#b92c2c;"></div></div><span class="bar-amt-sm" style="color:#b92c2c;">10</span></div>
+      <div class="divider"></div>
+      <div style="position:relative;height:140px;margin-top:4px;">
+        <canvas id="idDeskChart" role="img" aria-label="Bar chart of ID desktop CPU distribution by department.">ID desktops by CPU: Core i3 437, Core i5 3, Core i7 4.</canvas>
+      </div>
+      <p style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:4px;">CPU distribution by type</p>
+      <div style="margin-top:10px;">
+        <p style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;">Top Departments</p>
+        <div class="bar-row-sm"><span class="bar-label-sm">Tele RM</span><div class="bar-track-sm"><div class="bar-fill-sm" style="width:19.4%;background:#8b1a1a;"></div></div><span class="bar-amt-sm">86</span></div>
+        <div class="bar-row-sm"><span class="bar-label-sm">B2B</span><div class="bar-track-sm"><div class="bar-fill-sm" style="width:41.4%;background:#8b1a1a;"></div></div><span class="bar-amt-sm">184</span></div>
+        <div class="bar-row-sm"><span class="bar-label-sm">B2C</span><div class="bar-track-sm"><div class="bar-fill-sm" style="width:9.2%;background:#8b1a1a;"></div></div><span class="bar-amt-sm">41</span></div>
+        <div class="bar-row-sm"><span class="bar-label-sm">Renewal</span><div class="bar-track-sm"><div class="bar-fill-sm" style="width:7.0%;background:#8b1a1a;"></div></div><span class="bar-amt-sm">31</span></div>
+        <div class="bar-row-sm"><span class="bar-label-sm">Operations</span><div class="bar-track-sm"><div class="bar-fill-sm" style="width:4.3%;background:#8b1a1a;"></div></div><span class="bar-amt-sm">19</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── AI Spotlight ── -->
+  <p class="section-label">AI &amp; Automation — Spend Spotlight</p>
+  <div class="card">
+    <div class="ai-grid">
+      <div class="ai-card">
+        <p class="ai-label">Total AI Spend</p>
+        <p class="ai-val">₹1.51 Cr</p>
+        <p class="ai-sub">Both entities · annual</p>
+      </div>
+      <div class="ai-card">
+        <p class="ai-label">OpenAI — RB</p>
+        <p class="ai-val">₹1.13 Cr</p>
+        <p class="ai-sub">API usage · credit card</p>
+      </div>
+      <div class="ai-card">
+        <p class="ai-label">Claude Code — ID</p>
+        <p class="ai-val">₹29.6 L</p>
+        <p class="ai-sub">80 std + 5 premium seats</p>
+      </div>
+      <div class="ai-card">
+        <p class="ai-label">Other AI Tools</p>
+        <p class="ai-val">₹7.4 L</p>
+        <p class="ai-sub">Mistral, Cartesia, Genspark…</p>
+      </div>
+    </div>
+    <div style="margin-top:16px;position:relative;height:180px;">
+      <canvas id="aiBar" role="img" aria-label="Horizontal bar chart of AI tools annual spend in lakhs.">OpenAI RB: 112.8L, Claude Code ID: 29.6L, Twilio/Cerebras: 1.2L, Cartesia: 0.72L, Plivo: 0.72L, Mistral: 3.6L, Others: 5.68L.</canvas>
+    </div>
+  </div>
+
+  <!-- ── Audit Tracker ── -->
+  <p class="section-label">Compliance &amp; Audit Tracker</p>
+  <div class="two-col">
+    <div class="card">
+      <p class="card-title">RB — Audit status</p>
+      <table class="dt">
+        <thead>
+          <tr><th>Entity</th><th>Audit Type</th><th>Status</th><th>Due Date</th><th style="text-align:right;">Cost (INR)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Artivatic</td><td>ISO 27001</td><td><span class="pill pill-pending">Not started</span></td><td>Jul 12 '26</td><td style="text-align:right;">₹11,000</td></tr>
+          <tr><td>Artivatic</td><td>SOC 2</td><td><span class="pill pill-pending">Not started</span></td><td>Jun 1 '26</td><td style="text-align:right;">₹2,25,000</td></tr>
+          <tr><td>Broking</td><td>VAPT</td><td><span class="pill pill-done">Done</span></td><td>Received</td><td style="text-align:right;">₹3,50,000</td></tr>
+          <tr><td>Broking</td><td>IRDAI Audit</td><td><span class="pill pill-progress">In progress</span></td><td>Mar 15 '26</td><td style="text-align:right;">₹4,50,000</td></tr>
+          <tr><td>Broking</td><td>ISO 27001</td><td><span class="pill pill-pending">Not started</span></td><td>Jul 16 '26</td><td style="text-align:right;">₹69,500</td></tr>
+          <tr><td>Broking</td><td>ISNP Audit</td><td><span class="pill pill-progress">In progress</span></td><td>Mar 15 '26</td><td style="text-align:right;">₹45,000</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <p class="card-title">ID — Audit status</p>
+      <table class="dt">
+        <thead>
+          <tr><th>Entity</th><th>Audit Type</th><th>Status</th><th>Due Date</th><th style="text-align:right;">Cost (INR)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>GIBPL</td><td>ISNP CISA</td><td><span class="pill pill-done">Done</span></td><td>Dec 6 '26</td><td style="text-align:right;">₹45,000</td></tr>
+          <tr><td>GIBPL</td><td>Aadhar</td><td><span class="pill pill-done">Done</span></td><td>Dec 31 '26</td><td style="text-align:right;">₹75,000</td></tr>
+          <tr><td>GIBPL</td><td>DIGI Locker</td><td><span class="pill pill-done">Done</span></td><td>Dec 12 '26</td><td style="text-align:right;">₹35,000</td></tr>
+          <tr><td>GIBPL</td><td>IRDAI Cyber</td><td><span class="pill pill-done">Done</span></td><td>Mar 31 '27</td><td style="text-align:right;">₹85,000</td></tr>
+          <tr><td>GIBPL</td><td>VAPT</td><td><span class="pill pill-progress">In progress</span></td><td>Mar 31 '26</td><td style="text-align:right;">₹2,00,000</td></tr>
+          <tr><td>GFPL</td><td>SOC 2 Type 2</td><td><span class="pill pill-done">Done</span></td><td>Mar 31 '27</td><td style="text-align:right;">₹6,50,000</td></tr>
+          <tr><td>GIBPL+GFPL</td><td>BCP</td><td><span class="pill pill-done">Done</span></td><td>Mar 30 '26</td><td style="text-align:right;">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── Renewals + Payment ── -->
+  <p class="section-label">License Renewals &amp; Payment Insights</p>
+  <div class="two-col">
+    <div class="card">
+      <p class="card-title">Upcoming renewals — 2026</p>
+      <table class="dt">
+        <thead>
+          <tr><th>Service</th><th>Entity</th><th>Expiry</th><th>Annual Cost</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Sophos Antivirus</td><td>RB</td><td>Aug '26</td><td>₹2.24 Cr</td><td><span class="pill pill-progress">Renew</span></td></tr>
+          <tr><td>Slack</td><td>ID</td><td>Aug '26</td><td>₹43.1 L</td><td><span class="pill pill-progress">Renew</span></td></tr>
+          <tr><td>Sentinel One AV</td><td>ID</td><td>May '26</td><td>₹16.9 L</td><td><span class="pill pill-due">Due soon</span></td></tr>
+          <tr><td>Zoom License</td><td>ID</td><td>May '26</td><td>₹1.4 L</td><td><span class="pill pill-due">Due soon</span></td></tr>
+          <tr><td>Adobe Creative Cloud</td><td>ID</td><td>Aug '26</td><td>₹37 L</td><td><span class="pill pill-progress">Renew</span></td></tr>
+          <tr><td>MS Email (Artivatic)</td><td>RB</td><td>Jun '26</td><td>₹1.94 L</td><td><span class="pill pill-progress">Renew</span></td></tr>
+          <tr><td>AppAnywhere</td><td>RB</td><td>Jan '26</td><td>₹6,000</td><td><span class="pill pill-done">Done</span></td></tr>
+          <tr><td>Zimbra Email</td><td>RB</td><td>Jun '26</td><td>₹8.07 L</td><td><span class="pill pill-progress">Renew</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <p class="card-title">Payment method distribution</p>
+      <div style="position:relative;height:200px;">
+        <canvas id="payChart" role="img" aria-label="Doughnut chart showing payment method split across RB and ID software licenses.">Approximate split: PO Based ~50%, Credit Card ~35%, Agreement ~15%.</canvas>
+      </div>
+      <div class="legend">
+        <span><span class="leg-sq" style="background:#1a5fb4;"></span>PO Based (~50%)</span>
+        <span><span class="leg-sq" style="background:#0d7c5f;"></span>Credit Card (~35%)</span>
+        <span><span class="leg-sq" style="background:#b5620a;"></span>Agreement (~15%)</span>
+      </div>
+      <div class="divider" style="margin-top:16px;"></div>
+      <p class="card-title" style="margin-top:14px;">Key observations</p>
+      <ul style="font-size:12.5px;color:var(--text-secondary);line-height:1.8;padding-left:16px;">
+        <li>Cloud (AWS) is single largest cost — <strong style="color:var(--text-primary);">₹8.2 Cr/yr</strong> across both entities</li>
+        <li>RB OpenAI usage <strong style="color:var(--text-primary);">₹1.13 Cr</strong> — consider usage audit</li>
+        <li>ID has <strong style="color:#b92c2c;">56 repairable laptops</strong> with only 5 in stock</li>
+        <li>RB has <strong style="color:#b92c2c;">3 audits not started</strong>, 2 in progress</li>
+        <li>Sophos AV renewal <strong style="color:var(--text-primary);">₹2.24 Cr</strong> due Aug '26 — largest renewal</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ── Full License Table ── -->
+  <p class="section-label">Complete License Register — All Services</p>
+  <div class="card">
+    <table class="dt">
+      <thead>
+        <tr><th>Entity</th><th>Category</th><th>Service</th><th>Vendor</th><th>Dept</th><th>Licenses</th><th>Tenure</th><th style="text-align:right;">Annual (₹)</th></tr>
+      </thead>
+      <tbody id="license-table"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<footer class="footer">
+  Confidential — CTO Review · RenewBuy &amp; InsuranceDekho · April 2026 · Data sourced from Master_Sheet_RB_ID_Overview.xlsx
+</footer>
+
+<script>
+const licenses = [
+  ["RB","Email Services","Gmail Renewbuy.com","Team Computers","All BU",300,"Monthly",1143000],
+  ["RB","Email Services","Gmail Renewbuy.com (Enterprise)","Team Computers","All BU",330,"Monthly",3876840],
+  ["RB","Email Services","Gmail - Artivatic.ai","Online-Google","Mix",10,"Monthly",120000],
+  ["RB","Email Services","Microsoft Email - Artivatic","Dodi Solutions","Artivatic.ai",140,"Yearly",182000],
+  ["RB","Email Services","Microsoft 365 Exchange","Dodi Solutions","Artivatic.ai",2,"Yearly",12800],
+  ["RB","Email Services","Zimbra - Renew Buy.in","Logix Infosecurity","Renew Buy.in",1700,"Yearly",535500],
+  ["RB","Email Services","Zimbra Storage","Logix Infosecurity","Renew Buy.in",6800,"Yearly",272000],
+  ["RB","Productivity","Microsoft Office","Dodi Solutions","renewbuy.com",220,"Monthly",1372800],
+  ["RB","Productivity","MS Team License","Dodi Solutions","renewbuy.com",2,"Monthly",2640],
+  ["RB","Document & Creative","Adobe Creative Cloud","Software Mine","Mktg & Product",2,"Yearly",205968],
+  ["RB","Document & Creative","Acrobat Pro","Software Mine","Finance",1,"Yearly",23416],
+  ["RB","Ticketing Tool","ManageEngine","Arrow Pc Network","IT",7,"Yearly",672072],
+  ["RB","Security Tools","MDM Software","Capstech Network","MIX BU",72,"Yearly",70848],
+  ["RB","Support Software","AppAnywhere","Spectra Technologies","IT",1,"Yearly",6000],
+  ["RB","Security Tools","Anti Virus Sophos","EON Networks","All BU",2100,"3 Years",2242800],
+  ["RB","Attendance & HR","Attendance Software","SmartOffice","All BU",1,"Yearly",60000],
+  ["RB","Productivity","Zoom License","TATA TELE NXTGEN","All BU",12,"Yearly",293904],
+  ["RB","Productivity","Figma Pro","By Technology","Product",6,"Yearly",99360],
+  ["RB","Communication APIs","SMS Service","Kalyera/Infini","All BU","Usage","Monthly",1560000],
+  ["RB","Telecom / Calling","Dialer Services","Info Noble","All BU",175,"Monthly",1984500],
+  ["RB","Telecom / Calling","GSM Gateway","UTG Solutions","All BU",8,"Monthly",768000],
+  ["RB","Telecom / Calling","SIP Vodafone 140","Vodafone Idea","All BU",100,"Monthly",600000],
+  ["RB","Telecom / Calling","SIP Vodafone 160","Vodafone Idea","All BU",50,"Monthly",450000],
+  ["RB","Telecom / Calling","SIP Tata 140","Tata Tele","All BU",100,"Monthly",600000],
+  ["RB","Telecom / Calling","SIP Tata 160","Tata Tele","All BU",50,"Monthly",450000],
+  ["RB","Telecom / Calling","Vodafone SIM","Vodafone Idea","All BU","Usage","Monthly",1000000],
+  ["RB","Telecom / Calling","Dialer Server Rental","Multisoft Infocom","All BU",1,"Monthly",180000],
+  ["RB","Productivity","Slack","Salesforce","Artivatic.ai",180,"Yearly",518400],
+  ["RB","Dev & DevOps","JIRA - Artivatic","CRG","Artivatic.ai",123,"Monthly",1247220],
+  ["RB","AI / Automation","OpenAI API","OpenAI","Artivatic.ai","Usage","Monthly",11280000],
+  ["RB","Cloud Services","AWS Services","Motherson Tech","DevOps","Usage","Monthly",39960000],
+  ["RB","Security Tools","IBM QRadar","Grand Thornton","DevOps","Usage","Quarterly",750000],
+  ["RB","APM Solution","Datadog","Datadog","DevOps","Usage","Monthly",1692000],
+  ["RB","Monitoring","AI Tool - Sentry","Monitoring Tool","DevOps","Usage","Monthly",564000],
+  ["RB","Dev / API Testing","API Testing - Postman","PostMan","DevOps",17,"Monthly",364344],
+  ["RB","Communication APIs","Whatsapp/SMS - Gupshup","Gupshup","Marketing","Usage","Monthly",4140000],
+  ["RB","API Services","Signzy/CarInfo","Signzy/CarInfo","Product","Usage","Monthly",7200000],
+  ["ID","Email Services","Gmail - ID/Heph/GirnarFinsrv","Vodafone Idea","All BU",1100,"Yearly",6765000],
+  ["ID","Email Services","ZOHO Email - B2B & VRM","Thinkhub Technologies","B2B & VRM",1300,"Yearly",1454700],
+  ["ID","Email Services","GirnarInsurance.com","Google INC","Finance",8,"Monthly",117792],
+  ["ID","Productivity","Microsoft Office","Absolut Info Systems","ALL BU",125,"Yearly",635000],
+  ["ID","Productivity","Power BI Pro","Absolut/Tata Tele","HR & Finance",2,"Yearly",18552],
+  ["ID","Document & Creative","Adobe Creative Cloud","Absolut Info Systems","Marketing",3,"Yearly",369747],
+  ["ID","Document & Creative","Adobe Pro","Absolut Info Systems","Compliance",1,"Yearly",23100],
+  ["ID","Security Tools","Scalefusion MDM","Unizent Technologies","All BU",125,"Yearly",294000],
+  ["ID","Security Tools","Sentinel One AV","Unizent Technologies","All BU",1500,"Yearly",1687500],
+  ["ID","Productivity","Zoom License","ZVC India","All BU",2,"Yearly",144141],
+  ["ID","Productivity","Figma","Figma INC","Product & Mktg",16,"Yearly",785460],
+  ["ID","Productivity","Canva","Canva","Marketing",3,"Yearly",12024],
+  ["ID","Communication APIs","Proactive SMS","Proactive","Tech","Usage","Monthly",1620000],
+  ["ID","Communication APIs","Whatsapp - Rampwin","Rampwin","Product","Usage","Monthly",300000],
+  ["ID","Communication APIs","META Facebook","META","Product","Usage","Monthly",60000],
+  ["ID","Telecom / Calling","Dialer Old Version","Elision Tech","Mix BU",40,"Monthly",788640],
+  ["ID","Telecom / Calling","Dialer New Version","Elision Tech","Mix BU",20,"Monthly",446400],
+  ["ID","Productivity","Slack","Salesforce India","Tech",150,"Yearly",430650],
+  ["ID","Dev & DevOps","JIRA Software","Amrut Software","Tech",200,"Yearly",1340640],
+  ["ID","AI / Automation","OpenAI API","OpenAI","Tech","Usage","Monthly",54000],
+  ["ID","AI / Automation","Mistral AI","Mistral AI","Tech","Usage","Monthly",360000],
+  ["ID","AI / Automation","Claude Code (Standard)","Claude AI","Tech",80,"Monthly",2256000],
+  ["ID","AI / Automation","Claude Code (Premium)","Claude AI","Tech",5,"Monthly",705000],
+  ["ID","AI / Automation","Digital Ocean AI","Digital Ocean","Tech","Usage","Monthly",36000],
+  ["ID","AI / Automation","Open Router","Open Router","Tech","Usage","Monthly",36000],
+  ["ID","AI / Automation","Sentry (AI)","Sentry","Tech","Usage","Monthly",36000],
+  ["ID","AI / Automation","Cartesia","Cartesia","Tech","Usage","Monthly",72000],
+  ["ID","AI / Automation","Plivo","Plivo","Tech","Usage","Monthly",72000],
+  ["ID","AI / Automation","Tavas Chhotu Link","Tavas AI","Tech","Usage","Monthly",42000],
+  ["ID","AI / Automation","Genspark AI","Genspark AI","Tech","Usage","Monthly",31200],
+  ["ID","AI / Automation","Lovable Dashboard","Lovable","Tech","Usage","Monthly",30000],
+  ["ID","AI / Automation","Twilio/Cerebras/smallest","Twilio et al","Tech","Usage","Monthly",120000],
+  ["ID","Cloud Services","AWS Services","Cloud Keeper & E2E","Tech","Usage","Monthly",42000000],
+  ["ID","Ticketing Tool","FreshWorks","FreshWorks","Operation","Usage","Monthly",2640000],
+  ["ID","File Sharing","DropBox","DropBox","Analytics","Usage","Monthly",156000],
+  ["ID","APM Solution","Lighthusky","Lighthusky Technologies","Tech","Usage","Monthly",1282500],
+  ["ID","API Services","Google Cloud APIs","Google INC","Tech","Usage","Monthly",13200000],
+  ["ID","Incident Mgmt","Zenduty","Zenduty","Devops","Usage","Monthly",36000],
+  ["ID","Design Softwares","Balsamiq","Balsamiq","Product","Usage","Monthly",55200],
+  ["ID","Design Softwares","Icon Scout","Icon Scout","Product","Usage","Monthly",18000],
+];
+
+const tbody = document.getElementById('license-table');
+licenses.forEach(r => {
+  const amt = typeof r[7] === 'number' ? '₹' + (r[7] >= 10000000 ? (r[7]/10000000).toFixed(2)+' Cr' : r[7] >= 100000 ? Math.round(r[7]/100000)+'L' : r[7].toLocaleString('en-IN')) : r[7];
+  const entityColor = r[0] === 'RB' ? '#8b1a1a' : '#c0392b';
+  tbody.innerHTML += `<tr>
+    <td><span style="font-size:11px;font-weight:700;color:${entityColor};">${r[0]}</span></td>
+    <td style="font-size:12px;color:#6b6860;">${r[1]}</td>
+    <td style="font-weight:500;">${r[2]}</td>
+    <td style="color:#6b6860;font-size:12px;">${r[3]}</td>
+    <td style="font-size:12px;color:#6b6860;">${r[4]}</td>
+    <td style="text-align:center;font-size:12px;">${r[5]}</td>
+    <td style="font-size:12px;color:#6b6860;">${r[6]}</td>
+    <td style="text-align:right;font-weight:600;">${amt}</td>
+  </tr>`;
+});
+
+// ── Entity Pie ──
+new Chart(document.getElementById('entityPie'), {
+  type: 'doughnut',
+  data: { labels:['RB','ID'], datasets:[{ data:[86500412,80531246], backgroundColor:['#8b1a1a','#c0392b'], borderWidth:0 }] },
+  options: { responsive:true, maintainAspectRatio:false, cutout:'68%', plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: ctx => ' ₹'+(ctx.raw/10000000).toFixed(2)+' Cr' } } } }
+});
+
+// ── Payment Method Pie ──
+new Chart(document.getElementById('payChart'), {
+  type: 'doughnut',
+  data: { labels:['PO Based','Credit Card','Agreement'], datasets:[{ data:[50,35,15], backgroundColor:['#1a5fb4','#0d7c5f','#b5620a'], borderWidth:0 }] },
+  options: { responsive:true, maintainAspectRatio:false, cutout:'65%', plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: ctx => ' '+ctx.label+': ~'+ctx.raw+'%' } } } }
+});
+
+// ── AI Bar ──
+new Chart(document.getElementById('aiBar'), {
+  type: 'bar',
+  data: {
+    labels: ['OpenAI (RB)','Claude Code Std','Claude Code Prem','Mistral AI','Twilio/Cereb.','Cartesia','Plivo','Others (ID)'],
+    datasets: [{ data:[112.8,22.56,7.05,3.6,1.2,0.72,0.72,5.68], backgroundColor:['#1a5fb4','#0d7c5f','#1d9e75','#b5620a','#888','#888','#888','#c0c0bb'], borderWidth:0, borderRadius:4 }]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false, indexAxis:'y',
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: ctx => ' ₹'+ctx.raw+'L/yr' } } },
+    scales:{ x:{ grid:{color:'rgba(0,0,0,0.04)'}, ticks:{ callback: v => '₹'+v+'L', font:{size:11} } }, y:{ grid:{display:false}, ticks:{font:{size:11}} } }
+  }
+});
+
+// ── RB Laptop Age ──
+new Chart(document.getElementById('rbLapChart'), {
+  type:'bar',
+  data:{ labels:['2yr','3yr','4yr','5yr','6yr','7yr','8yr','9yr','10yr'], datasets:[{ data:[774,177,151,113,109,14,46,13,11], backgroundColor:'#1a5fb4', borderWidth:0, borderRadius:3 }] },
+  options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{grid:{display:false},ticks:{font:{size:10}}}, y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{font:{size:10}}} } }
+});
+
+// ── RB Desktop Age ──
+new Chart(document.getElementById('rbDeskChart'), {
+  type:'bar',
+  data:{ labels:['4yr','5yr','6yr','7yr','8yr','9yr','10yr'], datasets:[{ data:[69,154,54,90,170,60,20], backgroundColor:'#0d7c5f', borderWidth:0, borderRadius:3 }] },
+  options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{grid:{display:false},ticks:{font:{size:10}}}, y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{font:{size:10}}} } }
+});
+
+// ── ID Laptop Age ──
+new Chart(document.getElementById('idLapChart'), {
+  type:'bar',
+  data:{ labels:['1yr','2yr','3yr','4yr','5yr','6yr','7yr','8yr','10yr'], datasets:[{ data:[4,34,97,78,693,23,5,3,3], backgroundColor:'#b5620a', borderWidth:0, borderRadius:3 }] },
+  options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{grid:{display:false},ticks:{font:{size:10}}}, y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{font:{size:10}}} } }
+});
+
+// ── ID Desktop CPU ──
+new Chart(document.getElementById('idDeskChart'), {
+  type:'bar',
+  data:{ labels:['Core i3','Core i5','Core i7'], datasets:[{ data:[437,3,4], backgroundColor:['#8b1a1a','#a52020','#c0392b'], borderWidth:0, borderRadius:3 }] },
+  options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{grid:{display:false},ticks:{font:{size:10}}}, y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{font:{size:10}}} } }
+});
+
+// ── Category Bars ──
+const catData = [
+  { label:'Cloud Services',     rb:39960000, id:42000000 },
+  { label:'API Services',       rb:7200000,  id:13200000 },
+  { label:'Email Services',     rb:6142140,  id:8337492  },
+  { label:'AI / Automation',    rb:11280000, id:3850200  },
+  { label:'Telecom / Calling',  rb:6032500,  id:1235040  },
+  { label:'Security Tools',     rb:3063648,  id:1981500  },
+  { label:'Communication APIs', rb:5700000,  id:1980000  },
+  { label:'Ticketing Tool',     rb:672072,   id:2640000  },
+  { label:'Productivity',       rb:2287104,  id:2025827  },
+  { label:'Dev & DevOps',       rb:1247220,  id:1340640  },
+];
+const maxV = Math.max(...catData.map(d => d.rb + d.id));
+const container = document.getElementById('cat-bars');
+catData.forEach(d => {
+  const total = d.rb + d.id;
+  const pctTotal = (total / maxV * 100).toFixed(1);
+  const rbPct = (d.rb / total * 100).toFixed(0);
+  const idPct = (100 - rbPct);
+  const label = total >= 10000000 ? '₹'+(total/10000000).toFixed(2)+' Cr' : '₹'+Math.round(total/100000)+'L';
+  container.innerHTML += `<div class="bar-row">
+    <span class="bar-label">${d.label}</span>
+    <div class="bar-track" style="position:relative;">
+      <div style="position:absolute;left:0;top:0;height:100%;width:${pctTotal}%;display:flex;border-radius:4px;overflow:hidden;">
+        <div style="width:${rbPct}%;background:#1a5fb4;"></div>
+        <div style="width:${idPct}%;background:#0d7c5f;"></div>
+      </div>
+    </div>
+    <span class="bar-amt">${label}</span>
+  </div>`;
+});
+</script>
+</body>
+</html>
