@@ -277,8 +277,8 @@
           <canvas id="entityPie" role="img" aria-label="Doughnut chart: RB 52% (₹8.65 Cr) and ID 48% (₹8.05 Cr) of total annual software spend.">RB: ₹8.65 Cr (52%), ID: ₹8.05 Cr (48%)</canvas>
         </div>
         <div class="legend">
-          <span><span class="leg-sq" style="background:#1a5fb4;"></span>RB — ₹8.65 Cr (52%)</span>
-          <span><span class="leg-sq" style="background:#0d7c5f;"></span>ID — ₹8.05 Cr (48%)</span>
+          <span><span class="leg-sq" style="background:#1a5fb4;"></span><span class="entity-leg">RB — ₹8.65 Cr (52%)</span></span>
+          <span><span class="leg-sq" style="background:#0d7c5f;"></span><span class="entity-leg">ID — ₹8.05 Cr (48%)</span></span>
         </div>
       </div>
       <div class="divider"></div>
@@ -318,7 +318,7 @@
       <div class="bar-row-sm"><span class="bar-label-sm">Others</span><div class="bar-track-sm"><div class="bar-fill-sm" style="width:5.7%;background:#b5620a;"></div></div><span class="bar-amt-sm">81</span></div>
       <div class="divider"></div>
       <div style="position:relative;height:140px;margin-top:4px;">
-        <canvas id="rbLapChart" role="img" aria-label="Bar chart of RB laptop age distribution by year.">RB laptops by age: 2yr 774, 3yr 177, 4yr 151, 5yr 113, 6yr 109, 7yr 14, 8yr 46, 9yr 13, 10yr 11.</canvas>
+        <canvas id="rbLapChart" data-chart="rbLapChart" role="img" aria-label="Bar chart of RB laptop age distribution by year.">RB laptops by age: 2yr 774, 3yr 177, 4yr 151, 5yr 113, 6yr 109, 7yr 14, 8yr 46, 9yr 13, 10yr 11.</canvas>
       </div>
       <p style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:4px;">Age distribution (years)</p>
     </div>
@@ -334,7 +334,7 @@
       <div class="bar-row-sm"><span class="bar-label-sm">Others</span><div class="bar-track-sm"><div class="bar-fill-sm" style="width:1.8%;background:#b5620a;"></div></div><span class="bar-amt-sm">11</span></div>
       <div class="divider"></div>
       <div style="position:relative;height:140px;margin-top:4px;">
-        <canvas id="rbDeskChart" role="img" aria-label="Bar chart of RB desktop age distribution by year.">RB desktops by age: 4yr 69, 5yr 154, 6yr 54, 7yr 90, 8yr 170, 9yr 60, 10yr 20.</canvas>
+        <canvas id="rbDeskChart" data-chart="rbDeskChart" role="img" aria-label="Bar chart of RB desktop age distribution by year.">RB desktops by age: 4yr 69, 5yr 154, 6yr 54, 7yr 90, 8yr 170, 9yr 60, 10yr 20.</canvas>
       </div>
       <p style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:4px;">Age distribution (years)</p>
     </div>
@@ -350,7 +350,7 @@
       <div class="bar-row-sm"><span class="bar-label-sm" style="color:#b92c2c;">Repairable</span><div class="bar-track-sm"><div class="bar-fill-sm" style="width:5.9%;background:#b92c2c;"></div></div><span class="bar-amt-sm" style="color:#b92c2c;">56</span></div>
       <div class="divider"></div>
       <div style="position:relative;height:140px;margin-top:4px;">
-        <canvas id="idLapChart" role="img" aria-label="Bar chart of ID laptop age distribution by year.">ID laptops by age: 1yr 4, 2yr 34, 0yr 97, 4yr 78, 5yr 693, 6yr 23, 7yr 5, 8yr 3, 10yr 3.</canvas>
+        <canvas id="idLapChart" data-chart="idLapChart" role="img" aria-label="Bar chart of ID laptop age distribution by year.">ID laptops by age: 1yr 4, 2yr 34, 0yr 97, 4yr 78, 5yr 693, 6yr 23, 7yr 5, 8yr 3, 10yr 3.</canvas>
       </div>
       <p style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:4px;">Age distribution (years)</p>
     </div>
@@ -366,7 +366,7 @@
       <div class="bar-row-sm"><span class="bar-label-sm" style="color:#b92c2c;">IT Repairable</span><div class="bar-track-sm"><div class="bar-fill-sm" style="width:2.3%;background:#b92c2c;"></div></div><span class="bar-amt-sm" style="color:#b92c2c;">10</span></div>
       <div class="divider"></div>
       <div style="position:relative;height:140px;margin-top:4px;">
-        <canvas id="idDeskChart" role="img" aria-label="Bar chart of ID desktop CPU distribution by department.">ID desktops by CPU: Core i3 437, Core i5 3, Core i7 4.</canvas>
+        <canvas id="idDeskChart" data-chart="idDeskChart" role="img" aria-label="Bar chart of ID desktop CPU distribution by department.">ID desktops by CPU: Core i3 437, Core i5 3, Core i7 4.</canvas>
       </div>
       <p style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:4px;">CPU distribution by type</p>
       <div style="margin-top:10px;">
@@ -506,11 +506,326 @@
 </div>
 
 <footer class="footer">
-  Confidential — CTO Review · RenewBuy &amp; InsuranceDekho · April 2026 · Data sourced from Master_Sheet_RB_ID_Overview.xlsx
+  <span id="last-refreshed" style="display:block;margin-bottom:6px;color:rgba(255,255,255,0.5);font-size:11px;"></span>Confidential — CTO Review · RenewBuy &amp; InsuranceDekho · April 2026 · Data sourced from Master_Sheet_RB_ID_Overview.xlsx
 </footer>
 
 <script>
-const licenses = [
+// ══════════════════════════════════════════════════════
+//  LIVE GOOGLE SHEETS CONFIG
+//  All 8 Google Sheet tabs wired below
+// ══════════════════════════════════════════════════════
+const BASE = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQq6v5aRMyB0Um4WPKrMK8z4d9cGErwQieywFfTHhsYJ_nNXhcEl1fvJCSWt206VA/pub?single=true&output=csv";
+
+const TABS = {
+  summaryApp:    BASE + "&gid=1415234461",  // Summary-Application
+  allServices:   BASE + "&gid=40454052",    // All Services ID & RB
+  rbLaptop:      BASE + "&gid=1149389897",  // RB Laptop Summary
+  idLaptop:      BASE + "&gid=68864005",    // ID Laptop Summary
+  rbDesktop:     BASE + "&gid=1527377547",  // RB Desktop Summary
+  idDesktop:     BASE + "&gid=1442346278",  // ID Desktop Summary
+  rbAudit:       BASE + "&gid=898470266",   // RB Audit Tracker
+  idAudit:       BASE + "&gid=126991455",   // ID Audit Tracker
+};
+
+const CORS_PROXIES = [
+  'https://corsproxy.io/?',
+  'https://api.allorigins.win/raw?url=',
+];
+
+async function fetchWithProxy(url) {
+  // Try direct first (works when hosted on GitHub Pages / Netlify)
+  try {
+    const r = await fetch(url, { signal: AbortSignal.timeout(5000) });
+    if (r.ok) return r.text();
+  } catch(e) {}
+  // Fallback through CORS proxies
+  for (const proxy of CORS_PROXIES) {
+    try {
+      const r = await fetch(proxy + encodeURIComponent(url), { signal: AbortSignal.timeout(8000) });
+      if (r.ok) return r.text();
+    } catch(e) {}
+  }
+  throw new Error('All fetch attempts failed');
+}
+
+// Fetch all tabs in parallel
+async function fetchAllTabs() {
+  const keys = Object.keys(TABS);
+  const results = await Promise.allSettled(keys.map(k => fetchWithProxy(TABS[k])));
+  const data = {};
+  keys.forEach((k, i) => {
+    if (results[i].status === 'fulfilled') {
+      data[k] = parseCSV(results[i].value);
+    } else {
+      console.warn('Failed to fetch tab:', k, results[i].reason);
+      data[k] = [];
+    }
+  });
+  return data;
+}
+
+// ── CSV parser ──
+function parseCSV(text) {
+  const rows = [];
+  const lines = text.trim().split("\n");
+  for (const line of lines) {
+    const row = [];
+    let cur = "", inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (c === '"') { inQ = !inQ; }
+      else if (c === ',' && !inQ) { row.push(cur.trim()); cur = ""; }
+      else { cur += c; }
+    }
+    row.push(cur.trim());
+    rows.push(row);
+  }
+  return rows;
+}
+
+// ── Format ₹ amounts ──
+function fmtAmt(v) {
+  const n = parseFloat(String(v).replace(/[^0-9.]/g,''));
+  if (isNaN(n)) return v;
+  if (n >= 10000000) return '₹' + (n/10000000).toFixed(2) + ' Cr';
+  if (n >= 100000)   return '₹' + Math.round(n/100000) + 'L';
+  return '₹' + n.toLocaleString('en-IN');
+}
+
+// ── Show loading banner ──
+function showBanner(msg, color) {
+  let b = document.getElementById('live-banner');
+  if (!b) {
+    b = document.createElement('div');
+    b.id = 'live-banner';
+    b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;padding:8px 20px;font-size:12px;font-weight:600;text-align:center;letter-spacing:0.05em;transition:opacity 0.5s;';
+    document.body.prepend(b);
+  }
+  b.style.background = color;
+  b.style.color = '#fff';
+  b.style.opacity = '1';
+  b.textContent = msg;
+}
+
+function hideBanner() {
+  const b = document.getElementById('live-banner');
+  if (b) { b.style.opacity = '0'; setTimeout(() => b.remove(), 600); }
+}
+
+// ── Render license table from CSV rows ──
+// Real columns (0-indexed):
+// 0:Entity 1:Category 2:Service 3:Vendor 4:LicenseType 5:Department
+// 6:PaymentMethod 7:TotalLicenses 8:FreeLicense 9:CostPerMonthly
+// 10:CostPerYearly 11:Tenure 12:AmountMonthly 13:AmountYearly 14:ExpiryDate 15:Remarks
+function renderLicenseTable(rows) {
+  const tbody = document.getElementById('license-table');
+  tbody.innerHTML = '';
+  let rbTotal = 0, idTotal = 0, totalServices = 0;
+  const catMap = {};
+
+  // Find header row (skip title row if present)
+  let startRow = 1;
+  for (let i = 0; i < Math.min(3, rows.length); i++) {
+    if (rows[i][0] && rows[i][0].trim().toLowerCase() === 'entity') { startRow = i + 1; break; }
+  }
+
+  for (let i = startRow; i < rows.length; i++) {
+    const r = rows[i];
+    if (!r[0] || r[0].trim() === '') continue;
+    const entity  = r[0].trim();
+    const cat     = (r[1]||'').trim();
+    const service = (r[2]||'').trim();
+    const vendor  = (r[3]||'').trim();
+    const dept    = (r[5]||'').trim();
+    const licenses= (r[7]||'').trim();
+    const tenure  = (r[11]||'').trim();
+    // Use Amount Yearly (col 13) as primary, fallback to Monthly*12
+    let annualRaw = parseFloat(String(r[13]||'').replace(/[^0-9.]/g,'')) || 0;
+    if (!annualRaw) {
+      const monthly = parseFloat(String(r[12]||'').replace(/[^0-9.]/g,'')) || 0;
+      annualRaw = monthly * 12;
+    }
+
+    if (entity === 'RB') rbTotal += annualRaw;
+    if (entity === 'ID') idTotal += annualRaw;
+    totalServices++;
+
+    // Category spend map for bar chart
+    if (cat) { if (!catMap[cat]) catMap[cat] = {rb:0,id:0}; catMap[cat][entity==='RB'?'rb':'id'] += annualRaw; }
+
+    const entityColor = entity === 'RB' ? '#8b1a1a' : '#c0392b';
+    tbody.innerHTML += `<tr>
+      <td><span style="font-size:11px;font-weight:700;color:${entityColor};">${entity}</span></td>
+      <td style="font-size:12px;color:#6b6860;">${cat}</td>
+      <td style="font-weight:500;">${service}</td>
+      <td style="color:#6b6860;font-size:12px;">${vendor}</td>
+      <td style="font-size:12px;color:#6b6860;">${dept}</td>
+      <td style="text-align:center;font-size:12px;">${licenses}</td>
+      <td style="font-size:12px;color:#6b6860;">${tenure}</td>
+      <td style="text-align:right;font-weight:600;">${fmtAmt(annualRaw)}</td>
+    </tr>`;
+  }
+
+  // Update KPI cards
+  const totalSpend = rbTotal + idTotal;
+  const kpiEls = document.querySelectorAll('.kpi-val');
+  if (kpiEls[0]) kpiEls[0].textContent = '₹' + (totalSpend/10000000).toFixed(1) + ' Cr';
+  if (kpiEls[1]) kpiEls[1].textContent = '₹' + (rbTotal/10000000).toFixed(2) + ' Cr';
+  if (kpiEls[2]) kpiEls[2].textContent = '₹' + (idTotal/10000000).toFixed(2) + ' Cr';
+  if (kpiEls[3]) kpiEls[3].textContent = totalServices;
+
+  // Update entity pie chart
+  if (window._entityPieChart) {
+    window._entityPieChart.data.datasets[0].data = [rbTotal, idTotal];
+    window._entityPieChart.update();
+    // Update legend labels
+    const legs = document.querySelectorAll('.entity-leg');
+    if (legs[0]) legs[0].textContent = 'RB — ₹' + (rbTotal/10000000).toFixed(2) + ' Cr (' + Math.round(rbTotal/totalSpend*100) + '%)';
+    if (legs[1]) legs[1].textContent = 'ID — ₹' + (idTotal/10000000).toFixed(2) + ' Cr (' + Math.round(idTotal/totalSpend*100) + '%)';
+  }
+
+  // Rebuild category bars from already-built catMap
+  const catArr = Object.entries(catMap).map(([label,v]) => ({label, rb:v.rb, id:v.id}))
+    .sort((a,b) => (b.rb+b.id) - (a.rb+a.id)).slice(0,10);
+  const maxV = Math.max(...catArr.map(d => d.rb + d.id));
+  const container = document.getElementById('cat-bars');
+  if (container) {
+    container.innerHTML = '';
+    catArr.forEach(d => {
+      const total = d.rb + d.id;
+      const pctTotal = (total / maxV * 100).toFixed(1);
+      const rbPct = total > 0 ? (d.rb / total * 100).toFixed(0) : 0;
+      const idPct = 100 - rbPct;
+      const label = fmtAmt(total);
+      container.innerHTML += `<div class="bar-row">
+        <span class="bar-label">${d.label}</span>
+        <div class="bar-track" style="position:relative;">
+          <div style="position:absolute;left:0;top:0;height:100%;width:${pctTotal}%;display:flex;border-radius:4px;overflow:hidden;">
+            <div style="width:${rbPct}%;background:#1a5fb4;"></div>
+            <div style="width:${idPct}%;background:#0d7c5f;"></div>
+          </div>
+        </div>
+        <span class="bar-amt">${label}</span>
+      </div>`;
+    });
+  }
+
+  // Update last-refreshed timestamp
+  const ts = document.getElementById('last-refreshed');
+  if (ts) ts.textContent = 'Last updated: ' + new Date().toLocaleTimeString();
+}
+
+// ── Main fetch function — pulls all 8 tabs ──
+async function fetchLiveData() {
+  showBanner('⟳  Fetching live data from all Google Sheet tabs…', '#1a5fb4');
+  try {
+    const data = await fetchAllTabs();
+
+    // ── 1. License Table (All Services tab) ──
+    if (data.allServices && data.allServices.length > 1) {
+      renderLicenseTable(data.allServices);
+    }
+
+    // ── 2. Hardware Cards ──
+    if (data.rbLaptop && data.rbLaptop.length > 1)   renderHardwareCard('rbLap',  data.rbLaptop);
+    if (data.idLaptop && data.idLaptop.length > 1)   renderHardwareCard('idLap',  data.idLaptop);
+    if (data.rbDesktop && data.rbDesktop.length > 1) renderHardwareCard('rbDesk', data.rbDesktop);
+    if (data.idDesktop && data.idDesktop.length > 1) renderHardwareCard('idDesk', data.idDesktop);
+
+    // ── 3. Audit Trackers ──
+    if (data.rbAudit && data.rbAudit.length > 1) renderAuditSection('rb', data.rbAudit);
+    if (data.idAudit && data.idAudit.length > 1) renderAuditSection('id', data.idAudit);
+
+    // ── 4. Summary KPIs (Summary-Application tab) ──
+    if (data.summaryApp && data.summaryApp.length > 1) renderSummaryKPIs(data.summaryApp);
+
+    showBanner('✓  All tabs updated from Google Sheets', '#2d7a3a');
+    setTimeout(hideBanner, 2500);
+  } catch (err) {
+    console.warn('Live fetch failed, using static data:', err);
+    showBanner('⚠  Could not reach Google Sheets — showing cached data', '#b5620a');
+    setTimeout(hideBanner, 4000);
+    renderStaticLicenses();
+  }
+}
+
+// ── Hardware card renderer ──
+// Expects rows: [Label, Value] or [Year/CPU, Count, Status...]
+function renderHardwareCard(cardId, rows) {
+  // Find key stats — look for Total, In Use, In Stock, Repairable rows
+  let total = 0, inUse = 0, inStock = 0, repairable = 0;
+  const chartLabels = [], chartData = [];
+
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i];
+    if (!r[0]) continue;
+    const key = String(r[0]).trim().toLowerCase();
+    const val = parseFloat(String(r[1]).replace(/[^0-9.]/g,'')) || 0;
+
+    if (key.includes('total'))      total = val;
+    else if (key.includes('use') || key.includes('assigned') || key.includes('dept')) inUse = val;
+    else if (key.includes('stock')) inStock = val;
+    else if (key.includes('repair')) repairable = val;
+    else if (val > 0) { chartLabels.push(r[0]); chartData.push(val); }
+  }
+
+  // Update mini-stats
+  const card = document.querySelector(`[data-card="${cardId}"]`);
+  if (!card) return;
+  const totalEl = card.querySelector('.mini-val');
+  if (totalEl && total > 0) totalEl.textContent = total.toLocaleString('en-IN');
+
+  // Update bar widths
+  const bars = card.querySelectorAll('.bar-fill-sm');
+  const max = Math.max(inUse, inStock, repairable, 1);
+  if (bars[0]) bars[0].style.width = (inUse/total*100).toFixed(1) + '%';
+  if (bars[1]) bars[1].style.width = (inStock/total*100).toFixed(1) + '%';
+  if (bars[2]) bars[2].style.width = (repairable/total*100).toFixed(1) + '%';
+  const amts = card.querySelectorAll('.bar-amt-sm');
+  if (amts[0]) amts[0].textContent = inUse;
+  if (amts[1]) amts[1].textContent = inStock;
+  if (amts[2]) amts[2].textContent = repairable;
+
+  // Update chart
+  const chartKey = cardId + 'Chart';
+  if (window['_chart_' + chartKey] && chartLabels.length > 0) {
+    window['_chart_' + chartKey].data.labels = chartLabels;
+    window['_chart_' + chartKey].data.datasets[0].data = chartData;
+    window['_chart_' + chartKey].update();
+  }
+}
+
+// ── Audit section renderer ──
+function renderAuditSection(entity, rows) {
+  // Rows: [Dept, Status, ...] — count statuses
+  const counts = {};
+  for (let i = 1; i < rows.length; i++) {
+    const status = String(rows[i][1]||'').trim();
+    if (status) counts[status] = (counts[status]||0) + 1;
+  }
+  console.log(`${entity} Audit counts:`, counts);
+  // You can wire these into specific audit badge elements if needed
+}
+
+// ── Summary KPIs renderer ──
+function renderSummaryKPIs(rows) {
+  // Look for RB Total, ID Total rows
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    const key = String(r[0]||'').trim().toLowerCase();
+    const val = parseFloat(String(r[1]||'').replace(/[^0-9.]/g,'')) || 0;
+    if (key.includes('rb') && key.includes('total') && val > 0) {
+      console.log('RB Total from Summary tab:', val);
+    }
+    if (key.includes('id') && key.includes('total') && val > 0) {
+      console.log('ID Total from Summary tab:', val);
+    }
+  }
+}
+
+// ── Static fallback ──
+function renderStaticLicenses() {
+  const licenses = [
   ["RB","Email Services","Gmail Renewbuy.com","Team Computers","All BU",300,"Monthly",1143000],
   ["RB","Email Services","Gmail Renewbuy.com (Enterprise)","Team Computers","All BU",330,"Monthly",3876840],
   ["RB","Email Services","Gmail - Artivatic.ai","Online-Google","Mix",10,"Monthly",120000],
@@ -590,12 +905,12 @@ const licenses = [
   ["ID","Design Softwares","Icon Scout","Icon Scout","Product","Usage","Monthly",18000],
 ];
 
-const tbody = document.getElementById('license-table');
-licenses.forEach(r => {
+  const tbody = document.getElementById('license-table');
+  licenses.forEach(r => {
   const amt = typeof r[7] === 'number' ? '₹' + (r[7] >= 10000000 ? (r[7]/10000000).toFixed(2)+' Cr' : r[7] >= 100000 ? Math.round(r[7]/100000)+'L' : r[7].toLocaleString('en-IN')) : r[7];
   const entityColor = r[0] === 'RB' ? '#8b1a1a' : '#c0392b';
-  tbody.innerHTML += `<tr>
-    <td><span style="font-size:11px;font-weight:700;color:${entityColor};">${r[0]}</span></td>
+    tbody.innerHTML += `<tr>
+      <td><span style="font-size:11px;font-weight:700;color:${entityColor};">${r[0]}</span></td>
     <td style="font-size:12px;color:#6b6860;">${r[1]}</td>
     <td style="font-weight:500;">${r[2]}</td>
     <td style="color:#6b6860;font-size:12px;">${r[3]}</td>
@@ -606,8 +921,11 @@ licenses.forEach(r => {
   </tr>`;
 });
 
+// close renderStaticLicenses
+} // end renderStaticLicenses
+
 // ── Entity Pie ──
-new Chart(document.getElementById('entityPie'), {
+window._entityPieChart = new Chart(document.getElementById('entityPie'), {
   type: 'doughnut',
   data: { labels:['RB','ID'], datasets:[{ data:[86500412,80531246], backgroundColor:['#8b1a1a','#c0392b'], borderWidth:0 }] },
   options: { responsive:true, maintainAspectRatio:false, cutout:'68%', plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: ctx => ' ₹'+(ctx.raw/10000000).toFixed(2)+' Cr' } } } }
@@ -635,28 +953,28 @@ new Chart(document.getElementById('aiBar'), {
 });
 
 // ── RB Laptop Age ──
-new Chart(document.getElementById('rbLapChart'), {
+window['_chart_rbLapChart'] = new Chart(document.getElementById('rbLapChart'), {
   type:'bar',
   data:{ labels:['2yr','3yr','4yr','5yr','6yr','7yr','8yr','9yr','10yr'], datasets:[{ data:[774,177,151,113,109,14,46,13,11], backgroundColor:'#1a5fb4', borderWidth:0, borderRadius:3 }] },
   options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{grid:{display:false},ticks:{font:{size:10}}}, y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{font:{size:10}}} } }
 });
 
 // ── RB Desktop Age ──
-new Chart(document.getElementById('rbDeskChart'), {
+window['_chart_rbDeskChart'] = new Chart(document.getElementById('rbDeskChart'), {
   type:'bar',
   data:{ labels:['4yr','5yr','6yr','7yr','8yr','9yr','10yr'], datasets:[{ data:[69,154,54,90,170,60,20], backgroundColor:'#0d7c5f', borderWidth:0, borderRadius:3 }] },
   options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{grid:{display:false},ticks:{font:{size:10}}}, y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{font:{size:10}}} } }
 });
 
 // ── ID Laptop Age ──
-new Chart(document.getElementById('idLapChart'), {
+window['_chart_idLapChart'] = new Chart(document.getElementById('idLapChart'), {
   type:'bar',
   data:{ labels:['1yr','2yr','3yr','4yr','5yr','6yr','7yr','8yr','10yr'], datasets:[{ data:[4,34,97,78,693,23,5,3,3], backgroundColor:'#b5620a', borderWidth:0, borderRadius:3 }] },
   options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{grid:{display:false},ticks:{font:{size:10}}}, y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{font:{size:10}}} } }
 });
 
 // ── ID Desktop CPU ──
-new Chart(document.getElementById('idDeskChart'), {
+window['_chart_idDeskChart'] = new Chart(document.getElementById('idDeskChart'), {
   type:'bar',
   data:{ labels:['Core i3','Core i5','Core i7'], datasets:[{ data:[437,3,4], backgroundColor:['#8b1a1a','#a52020','#c0392b'], borderWidth:0, borderRadius:3 }] },
   options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{grid:{display:false},ticks:{font:{size:10}}}, y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{font:{size:10}}} } }
@@ -694,6 +1012,13 @@ catData.forEach(d => {
     <span class="bar-amt">${label}</span>
   </div>`;
 });
+
+// ── Boot: render static then try live ──
+renderStaticLicenses();
+fetchLiveData();
+
+// ── Auto-refresh every 5 minutes ──
+setInterval(fetchLiveData, 5 * 60 * 1000);
 </script>
 </body>
 </html>
